@@ -22,7 +22,7 @@ from temiz.models.sybil_attack import inject_semantic_sybils, evaluate_sybil_pen
 
 def run_all_experiments():
     print("=" * 70)
-    print("🚀 Running LLM Agent Social Network Analysis Experiments")
+    print(" Running LLM Agent Social Network Analysis Experiments")
     print("   Paper: 'Beyond Interaction Frequency: Modeling Semantic Alignment in Large-Scale LLM-Agent Networks'")
     print("=" * 70)
 
@@ -88,7 +88,7 @@ def run_all_experiments():
     penetration_e = evaluate_sybil_penetration(g_sybil_e, top_k=100)
     print(f"Scenario E (Directional Temporal Influence) Sybil Penetration in Top-100: {penetration_e['top_k_sybils']} / 20")
 
-    print("\n✅ All experiments completed successfully!")
+    print("\n All experiments completed successfully!")
 
 
 if __name__ == "__main__":

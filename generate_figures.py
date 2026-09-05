@@ -36,7 +36,7 @@ from temiz.visualization.figure_plots import (
 def generate_all_figures():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     print("=" * 70)
-    print("🎨 Rendering Publication-Ready Paper Figures (600 DPI)")
+    print(" Rendering Publication-Ready Paper Figures (600 DPI)")
     print(f"   Saving output graphics to: {OUTPUT_DIR}")
     print("=" * 70)
 
@@ -139,7 +139,7 @@ def generate_all_figures():
         output_path=os.path.join(OUTPUT_DIR, "Figure_13_Sensitivity_Analysis.png")
     )
 
-    print("\n🎉 All paper figures successfully rendered and saved to output directory!")
+    print("\n All paper figures successfully rendered and saved to output directory!")
 
 
 if __name__ == "__main__":

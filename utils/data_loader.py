@@ -41,7 +41,7 @@ def load_all_graphs() -> Dict[str, ig.Graph]:
             graphs[key] = build_graph_safe(df, w_col)
 
     if not has_any_file:
-        print("⚠️ Data files not found (using path placeholders). Generating synthetic benchmark graphs for demonstration.")
+        print(" Data files not found (using path placeholders). Generating synthetic benchmark graphs for demonstration.")
         return generate_synthetic_graphs()
 
     return graphs
