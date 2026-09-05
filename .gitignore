@@ -1,0 +1,17 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Output graphics and temporary artifacts
+output/
+*.png
+*.pdf
+
+# Environments and IDEs
+.venv/
+env/
+venv/
+.idea/
+.vscode/
+.DS_Store
