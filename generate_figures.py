@@ -1,0 +1,94 @@
+# -*- coding: utf-8 -*-
+"""
+Master Figure Generator.
+Produces high-DPI (600 DPI) publication-ready PNG & PDF figures (Figures 1 to 13)
+and saves them to the output directory.
+"""
+
+import sys
+import os
+
+sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")))
+
+from temiz.config import OUTPUT_DIR
+from temiz.utils.data_loader import load_all_graphs
+from temiz.visualization.network_draw import render_circular_subgraph_pair
+from temiz.visualization.figure_plots import (
+    plot_figure_1_temporal_dynamics,
+    plot_figure_3_degree_distributions,
+    plot_figure_4_local_evolution,
+    plot_figure_5_weighted_topological_evolution,
+    plot_figure_6_isolation_gap,
+    plot_figure_7_ses_authority,
+    plot_figure_8_kendall_tau,
+    plot_figure_9_diffusion_dynamics,
+    plot_figure_10_convergence_diagnostic,
+    plot_figures_11_12_qap_ablation,
+    plot_figure_13_sensitivity_analysis
+)
+
+
+def generate_all_figures():
+    os.makedirs(OUTPUT_DIR, exist_ok=True)
+    print("=" * 70)
+    print("🎨 Rendering Publication-Ready Paper Figures (600 DPI)")
+    print(f"   Saving output graphics to: {OUTPUT_DIR}")
+    print("=" * 70)
+
+    graphs = load_all_graphs()
+    g_early = graphs.get("early_hybrid")
+    g_dev = graphs.get("dev_hybrid")
+
+    # Figure 1: Temporal dynamics
+    print("  -> Generating Figure 1: Temporal change in daily content production...")
+    plot_figure_1_temporal_dynamics(None, os.path.join(OUTPUT_DIR, "Figure_1_Temporal_Dynamics.png"))
+
+    # Figure 2: Circular subgraphs
+    print("  -> Generating Figure 2: Representative circular subgraphs...")
+    render_circular_subgraph_pair(g_early, g_dev, sample_size=30, save_filename=os.path.join(OUTPUT_DIR, "Figure_2_Circular_Subgraphs.png"))
+
+    # Figure 3: Degree distributions
+    print("  -> Generating Figure 3: Degree distributions (in-degree and out-degree)...")
+    plot_figure_3_degree_distributions({}, {}, os.path.join(OUTPUT_DIR, "Figure_3_Degree_Distributions.png"))
+
+    # Figure 4: Local evolution 2x2 panel
+    print("  -> Generating Figure 4: Local network evolution (Reciprocity, Transitivity, Clustering, Assortativity)...")
+    plot_figure_4_local_evolution(None, os.path.join(OUTPUT_DIR, "Figure_4_Local_Evolution_2x2.png"))
+
+    # Figure 5: Weighted topological evolution
+    print("  -> Generating Figure 5: Weighted topological dynamics (R_W, C_W, Q)...")
+    plot_figure_5_weighted_topological_evolution(os.path.join(OUTPUT_DIR, "Figure_5_Weighted_Topological_Evolution.png"))
+
+    # Figure 6: Isolation gap
+    print("  -> Generating Figure 6: Temporal evolution of isolation gap...")
+    plot_figure_6_isolation_gap(os.path.join(OUTPUT_DIR, "Figure_6_Isolation_Gap.png"))
+
+    # Figure 7: SES Authority
+    print("  -> Generating Figure 7: Standardized Effect Size (SES) values...")
+    plot_figure_7_ses_authority(os.path.join(OUTPUT_DIR, "Figure_7_SES_Authority.png"))
+
+    # Figure 8: Kendall Tau ranking variation
+    print("  -> Generating Figure 8: Temporal variation of PR_W and C_E^W...")
+    plot_figure_8_kendall_tau(os.path.join(OUTPUT_DIR, "Figure_8_Kendall_Tau.png"))
+
+    # Figure 9: Information diffusion dynamics
+    print("  -> Generating Figure 9: Evolutionary dynamics of diffusion (L_W, D_IC, R_IC)...")
+    plot_figure_9_diffusion_dynamics(os.path.join(OUTPUT_DIR, "Figure_9_Diffusion_Dynamics.png"))
+
+    # Figure 10: Null model convergence diagnostic
+    print("  -> Generating Figure 10: Convergence analysis of macro-structural metrics...")
+    plot_figure_10_convergence_diagnostic(None, os.path.join(OUTPUT_DIR, "Figure_10_Null_Model_Convergence.png"))
+
+    # Figures 11 & 12: QAP & Placebo ablation
+    print("  -> Generating Figures 11 & 12: QAP structural correlation and placebo control...")
+    plot_figures_11_12_qap_ablation(os.path.join(OUTPUT_DIR, "Figures_11_12_QAP_Placebo_Ablation.png"))
+
+    # Figure 13: Alpha-Gamma sensitivity analysis
+    print("  -> Generating Figure 13: Alpha-Gamma sensitivity analysis across multi-scale metrics...")
+    plot_figure_13_sensitivity_analysis(None, os.path.join(OUTPUT_DIR, "Figure_13_Sensitivity_Analysis.png"))
+
+    print("\n🎉 All paper figures successfully rendered and saved to output directory!")
+
+
+if __name__ == "__main__":
+    generate_all_figures()
