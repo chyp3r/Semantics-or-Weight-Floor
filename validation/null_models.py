@@ -6,7 +6,7 @@ and null model convergence diagnostics (Section 4.6.1 & 4.6.2 - Table 3 & Figure
 
 import numpy as np
 import igraph as ig
-from typing import Dict, List, Tuple, Callable
+from typing import Dict, List, Tuple, Callable, Any
 from temiz.models.network_models import generate_degree_preserving_null_graph
 
 

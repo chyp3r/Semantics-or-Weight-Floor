@@ -7,7 +7,7 @@ Information diffusion dynamics for testing Hypothesis 3 (H3 - Section 4.5):
 
 import numpy as np
 import igraph as ig
-from typing import Dict, Any, List
+from typing import Dict, Any, List, Tuple
 from temiz.utils.graph_utils import get_clean_distances, get_clean_weights
 
 
