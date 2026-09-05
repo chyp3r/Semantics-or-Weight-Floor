@@ -33,12 +33,7 @@ It contrasts a standard Frequency-Only Interaction Model, known as Model A, with
 │   ├── qap.py                 # QAP structural correlation and placebo ablation model
 │   ├── sensitivity.py         # Alpha-Gamma parameter space sweep
 │   └── cross_encoder.py       # Cross-encoder agreement for Qwen3, E5-Large, and BGE-M3
-├── visualization/
-│   ├── style.py               # Publication style rules for 600 DPI output matching IEEE, ACM, and Nature standards
-│   ├── figure_plots.py        # Single source of truth for rendering paper Figures 1 through 13
-│   └── network_draw.py        # Circular subgraph sampling and visualizations for Figure 2
-├── run_experiments.py         # Master CLI runner executing all analytical steps
-└── generate_figures.py        # Master script reproducing all high DPI paper figures into the output directory
+└── run_experiments.py         # Master CLI runner executing all analytical steps
 ```
 
 ---
@@ -46,11 +41,11 @@ It contrasts a standard Frequency-Only Interaction Model, known as Model A, with
 ## Installation and Setup
 
 ### Prerequisites
-Required libraries include Python 3.9 or higher, along with igraph, pandas, numpy, scipy, matplotlib, seaborn, and tqdm.
+Required libraries include Python 3.9 or higher, along with igraph, pandas, numpy, scipy, and tqdm.
 
 Install dependencies via pip:
 ```bash
-pip install python-igraph pandas numpy scipy matplotlib seaborn tqdm
+pip install python-igraph pandas numpy scipy tqdm
 ```
 
 ### Data Path Configuration
@@ -67,18 +62,11 @@ If dataset files are not found at the specified paths, the code automatically fa
 
 ## Usage
 
-### 1. Run All Analytical Experiments
+### Run All Analytical Experiments
 Execute the master experiment pipeline:
 ```bash
 python run_experiments.py
 ```
-
-### 2. Generate Publication Figures
-Render all 13 paper figures as high-resolution images at 600 DPI:
-```bash
-python generate_figures.py
-```
-Output graphics will be saved to the output directory.
 
 ---
 
