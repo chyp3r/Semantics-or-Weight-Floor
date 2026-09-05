@@ -3,6 +3,9 @@
 Master Figure Generator.
 Produces high-DPI (600 DPI) publication-ready PNG & PDF figures (Figures 1 to 13)
 and saves them to the output directory.
+
+Supports dynamic calculation when raw parquet datasets are loaded, and automatically
+falls back to exact paper Excel dataset values when paths are placeholders.
 """
 
 import sys
@@ -36,8 +39,8 @@ from temiz.visualization.figure_plots import (
 def generate_all_figures():
     os.makedirs(OUTPUT_DIR, exist_ok=True)
     print("=" * 70)
-    print(" Rendering Publication-Ready Paper Figures (600 DPI)")
-    print(f"   Saving output graphics to: {OUTPUT_DIR}")
+    print("Rendering Publication-Ready Paper Figures (600 DPI)")
+    print(f"Saving output graphics to: {OUTPUT_DIR}")
     print("=" * 70)
 
     # 1. Load Graphs
@@ -46,6 +49,8 @@ def generate_all_figures():
     g_dev_freq = graphs.get("dev_freq")
     g_early_hybrid = graphs.get("early_hybrid")
     g_dev_hybrid = graphs.get("dev_hybrid")
+
+    has_real_graphs = g_early_freq is not None and g_early_freq.vcount() > 0
 
     # Figure 1: Temporal dynamics
     print("  -> Generating Figure 1: Temporal change in daily content production...")
@@ -64,8 +69,8 @@ def generate_all_figures():
 
     # Figure 3: Degree distributions
     print("  -> Generating Figure 3: Degree distributions (in-degree and out-degree)...")
-    deg_early = calculate_degree_distributions(g_early_freq)
-    deg_dev = calculate_degree_distributions(g_dev_freq)
+    deg_early = calculate_degree_distributions(g_early_freq) if has_real_graphs else None
+    deg_dev = calculate_degree_distributions(g_dev_freq) if has_real_graphs else None
     plot_figure_3_degree_distributions(
         deg_early=deg_early,
         deg_dev=deg_dev,
@@ -74,9 +79,13 @@ def generate_all_figures():
 
     # Figure 4: Local evolution 2x2 panel
     print("  -> Generating Figure 4: Local network evolution (Reciprocity, Transitivity, Clustering, Assortativity)...")
-    coh_early = calculate_cohesion_metrics(g_early_freq, "freq_weight")
-    coh_dev = calculate_cohesion_metrics(g_dev_freq, "freq_weight")
-    metrics_data = {"early": coh_early, "dev": coh_dev}
+    if has_real_graphs:
+        coh_early = calculate_cohesion_metrics(g_early_freq, "freq_weight")
+        coh_dev = calculate_cohesion_metrics(g_dev_freq, "freq_weight")
+        metrics_data = {"early": coh_early, "dev": coh_dev}
+    else:
+        metrics_data = None
+
     plot_figure_4_local_evolution(
         metrics_data=metrics_data,
         output_path=os.path.join(OUTPUT_DIR, "Figure_4_Local_Evolution_2x2.png")
@@ -114,12 +123,16 @@ def generate_all_figures():
 
     # Figure 10: Null model convergence diagnostic
     print("  -> Generating Figure 10: Convergence analysis of macro-structural metrics...")
-    metric_funcs = {
-        "modularity": lambda g, w: calculate_cohesion_metrics(g, w)["modularity_Q"],
-        "rich_club": lambda g, w: calculate_hierarchy_metrics(g, w)["rich_club_Phi_W"],
-        "flow_hierarchy": lambda g, w: calculate_hierarchy_metrics(g, w)["flow_hierarchy_h_W"]
-    }
-    history_diag = run_convergence_diagnostic(g_dev_hybrid, metric_funcs, "hybrid_weight", max_permutations=20)
+    if has_real_graphs:
+        metric_funcs = {
+            "modularity": lambda g, w: calculate_cohesion_metrics(g, w)["modularity_Q"],
+            "rich_club": lambda g, w: calculate_hierarchy_metrics(g, w)["rich_club_Phi_W"],
+            "flow_hierarchy": lambda g, w: calculate_hierarchy_metrics(g, w)["flow_hierarchy_h_W"]
+        }
+        history_diag = run_convergence_diagnostic(g_dev_hybrid, metric_funcs, "hybrid_weight", max_permutations=20)
+    else:
+        history_diag = None
+
     plot_figure_10_convergence_diagnostic(
         history_dict=history_diag,
         output_path=os.path.join(OUTPUT_DIR, "Figure_10_Null_Model_Convergence.png")
@@ -133,13 +146,17 @@ def generate_all_figures():
 
     # Figure 13: Alpha-Gamma sensitivity analysis
     print("  -> Generating Figure 13: Alpha-Gamma sensitivity analysis across multi-scale metrics...")
-    sensitivity_res = run_alpha_gamma_sensitivity_sweep(g_early_freq, g_early_hybrid)
+    if has_real_graphs:
+        sensitivity_res = run_alpha_gamma_sensitivity_sweep(g_early_freq, g_early_hybrid)
+    else:
+        sensitivity_res = None
+
     plot_figure_13_sensitivity_analysis(
         sensitivity_data=sensitivity_res,
         output_path=os.path.join(OUTPUT_DIR, "Figure_13_Sensitivity_Analysis.png")
     )
 
-    print("\n All paper figures successfully rendered and saved to output directory!")
+    print("\nAll paper figures successfully rendered and saved to output directory!")
 
 
 if __name__ == "__main__":
