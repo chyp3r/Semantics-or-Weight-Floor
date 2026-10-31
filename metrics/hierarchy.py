@@ -12,8 +12,8 @@ import numpy as np
 import igraph as ig
 from scipy.stats import kendalltau
 from typing import Dict, Any, Tuple
-from temiz.utils.graph_utils import get_clean_weights
-from temiz.metrics.cohesion import calc_weighted_reciprocity
+from utils.graph_utils import get_clean_weights
+from metrics.cohesion import calc_weighted_reciprocity
 
 
 def calc_s_core_max(g: ig.Graph, weight_attr: str) -> float:
@@ -24,63 +24,35 @@ def calc_s_core_max(g: ig.Graph, weight_attr: str) -> float:
     if g is None or g.vcount() == 0 or g.ecount() == 0:
         return 0.0
 
-    cw = get_clean_weights(g, weight_attr)
-    g_tmp = g.copy()
-    g_tmp.es['weight'] = cw
-
+    # Paper/deneyler.py implementation: prune the weakest 5% slice per round.
+    graph = g.copy()
+    graph.es["weight"] = get_clean_weights(graph, weight_attr)
     max_s_core = 0.0
-    while g_tmp.vcount() > 0:
-        strengths = np.array(g_tmp.strength(weights=g_tmp.es['weight']))
-        min_val = np.min(strengths)
-        if min_val > max_s_core:
-            max_s_core = min_val
-        thresh = max(min_val, np.quantile(strengths, 0.05))
-        to_delete = np.where(strengths <= thresh)[0]
-        if len(to_delete) == 0 or len(to_delete) == g_tmp.vcount():
-            break
-        g_tmp.delete_vertices(to_delete)
-
+    while graph.vcount() > 0:
+        strengths = np.asarray(graph.strength(weights=graph.es["weight"]))
+        minimum = float(np.min(strengths))
+        max_s_core = max(max_s_core, minimum)
+        threshold = max(minimum, float(np.quantile(strengths, 0.05)))
+        graph.delete_vertices(np.where(strengths <= threshold)[0])
     return float(max_s_core)
 
 
 def calc_rich_club_coefficient(g: ig.Graph, weight_attr: str, quantile_cutoff: float = 0.90) -> float:
     """
-    Computes Weighted Rich-Club Coefficient (Phi_W):
-    Phi^W(s) = W_{>s} / sum_{r=1}^{E_{>s}} w_r^{rank}
+    Paper experiment implementation: mean edge weight inside the top-strength
+    decile induced subgraph.
     """
     if g is None or g.vcount() == 0 or g.ecount() == 0:
         return 0.0
 
-    cw = np.array(get_clean_weights(g, weight_attr))
-    g_tmp = g.copy()
-    g_tmp.es['weight'] = cw
-
-    strengths = np.array(g_tmp.strength(weights='weight'))
+    weights = get_clean_weights(g, weight_attr)
+    strengths = np.asarray(g.strength(weights=weights))
     s_thresh = np.quantile(strengths, quantile_cutoff)
-
-    elite_indices = np.where(strengths >= s_thresh)[0]
-    if len(elite_indices) <= 1:
+    elite_indices = np.where(strengths >= s_thresh)[0].tolist()
+    if len(elite_indices) < 2:
         return 0.0
-
-    elite_set = set(elite_indices)
-    actual_elite_weight = 0.0
-    elite_edge_count = 0
-
-    for e in g_tmp.es:
-        if e.source in elite_set and e.target in elite_set:
-            actual_elite_weight += e['weight']
-            elite_edge_count += 1
-
-    if elite_edge_count == 0:
-        return 0.0
-
-    sorted_weights = np.sort(cw)[::-1]
-    max_possible_weight = np.sum(sorted_weights[:elite_edge_count])
-
-    if max_possible_weight == 0:
-        return 0.0
-
-    return float(actual_elite_weight / max_possible_weight)
+    subgraph = g.subgraph(elite_indices)
+    return float(np.mean(get_clean_weights(subgraph, weight_attr))) if subgraph.ecount() else 0.0
 
 
 def calc_flow_hierarchy(g: ig.Graph, weight_attr: str) -> float:
@@ -108,9 +80,10 @@ def calc_centrality_rankings(g: ig.Graph, weight_attr: str) -> Tuple[np.ndarray,
     # PageRank
     pr = np.array(g_tmp.pagerank(weights='weight'))
 
-    # Eigenvector centrality
+    # Paper experiment converts to undirected and averages reciprocal edges.
     try:
-        ev = np.array(g_tmp.eigenvector_centrality(weights='weight', directed=True))
+        g_un = g_tmp.as_undirected(combine_edges="mean")
+        ev = np.array(g_un.eigenvector_centrality(weights=g_un.es['weight']))
     except Exception:
         ev = np.zeros(g.vcount())
 

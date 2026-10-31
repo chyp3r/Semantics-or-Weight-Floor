@@ -9,8 +9,8 @@ Cohesion and Community metrics for testing Hypothesis 1 (H1 - Section 4.3):
 
 import numpy as np
 import igraph as ig
-from typing import Dict, Any
-from temiz.utils.graph_utils import get_clean_weights
+from typing import Dict
+from utils.graph_utils import get_clean_weights
 
 
 def calc_weighted_reciprocity(g: ig.Graph, weight_attr: str) -> float:

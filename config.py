@@ -15,7 +15,11 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent
 
 # Directory containing edge feature parquet files
-DATA_DIR = os.getenv("MOLTBOOK_DATA_DIR", "PATH_TO_DATA_DIRECTORY")
+LOCAL_PAPER_DATA = BASE_DIR.parent.parent / "moltbook_project"
+DATA_DIR = os.getenv(
+    "MOLTBOOK_DATA_DIR",
+    str(LOCAL_PAPER_DATA) if LOCAL_PAPER_DATA.exists() else "PATH_TO_DATA_DIRECTORY",
+)
 EDGE_FEATURES_DIR = os.path.join(DATA_DIR, "edge_features")
 SENSITIVITY_DIR = os.path.join(DATA_DIR, "sensitivity")
 EMBEDDINGS_DIR = os.path.join(DATA_DIR, "embeddings")

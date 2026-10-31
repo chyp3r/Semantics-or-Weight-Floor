@@ -5,8 +5,7 @@ Definitions for Model A (Frequency-Only), Model B (Hybrid Semantic), and Model C
 
 import numpy as np
 import igraph as ig
-from typing import List, Tuple
-from temiz.utils.graph_utils import get_clean_weights
+from typing import List
 
 
 def compute_hybrid_weights(f_ij: np.ndarray, S_ij: np.ndarray, alpha: float = 0.5, gamma: float = 0.5) -> np.ndarray:
@@ -17,7 +16,9 @@ def compute_hybrid_weights(f_ij: np.ndarray, S_ij: np.ndarray, alpha: float = 0.
     return alpha * f_ij + gamma * S_ij
 
 
-def generate_degree_preserving_null_graph(g: ig.Graph, n_rewires: int = 100) -> ig.Graph:
+def generate_degree_preserving_null_graph(
+    g: ig.Graph, n_rewires: int = 2, seed: int | None = None
+) -> ig.Graph:
     """
     Constructs a stochastic degree-preserving null model (Model C) by randomly rewiring
     communication edges while preserving node in-degree and out-degree distributions.
@@ -33,13 +34,23 @@ def generate_degree_preserving_null_graph(g: ig.Graph, n_rewires: int = 100) -> 
         return ig.Graph(directed=True)
 
     g_null = g.copy()
-    # Perform degree-preserving edge rewiring
-    g_null.rewire(n=g.ecount() * n_rewires, mode="degree")
+    if seed is not None:
+        import random
+
+        ig.set_random_number_generator(random.Random(seed))
+    # Exact paper experiment: two rewiring attempts per edge, simple graph.
+    g_null.rewire(n=g.ecount() * n_rewires, allowed_edge_types="simple")
     return g_null
 
 
-def generate_null_model_pool(g_base: ig.Graph, pool_size: int = 100) -> List[ig.Graph]:
+def generate_null_model_pool(
+    g_base: ig.Graph, pool_size: int = 100, seed: int | None = None
+) -> List[ig.Graph]:
     """
     Generates an ensemble pool of degree-preserving randomized null models (Model C).
     """
-    return [generate_degree_preserving_null_graph(g_base) for _ in range(pool_size)]
+    seeds = np.random.SeedSequence(seed).spawn(pool_size)
+    return [
+        generate_degree_preserving_null_graph(g_base, seed=int(s.generate_state(1)[0]))
+        for s in seeds
+    ]

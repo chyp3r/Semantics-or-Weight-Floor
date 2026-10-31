@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
+r"""
 Embedding-Encoder Robustness calculations (Section 4.6.5 - Tables 4 & 5).
 Measures Spearman rank correlation rho, Kendall tau_b, top-K Jaccard overlap (J1, J5, J10),
 and matrix QAP correlation across Qwen3-0.6B, Multilingual-E5-Large, and BGE-M3 encoders.
@@ -11,7 +11,7 @@ from typing import Dict, Any, List
 
 
 def calc_jaccard_overlap(list_a: List[str], list_b: List[str]) -> float:
-    """
+    r"""
     Computes Jaccard overlap ratio between top-K edge subsets:
     J_k(a, b) = |T_k^{(a)} \cap T_k^{(b)}| / |T_k^{(a)} \cup T_k^{(b)}|
     """

@@ -7,13 +7,14 @@ Information diffusion dynamics for testing Hypothesis 3 (H3 - Section 4.5):
 
 import numpy as np
 import igraph as ig
+import random
 from typing import Dict, Any, List, Tuple
-from temiz.utils.graph_utils import get_clean_distances, get_clean_weights
+from utils.graph_utils import get_clean_distances, get_clean_weights
 
 
 def calc_weighted_average_path_length(g: ig.Graph, weight_attr: str) -> float:
     """
-    Computes Weighted Average Path Length (L_W) using effective distances d_ij = 1 / max(W_ij, 1e-6).
+    Computes the paper experiment's effective distance d_ij = 1/(W_ij+1e-9).
     Lower L_W indicates faster, shorter routing paths across the network.
     """
     if g is None or g.vcount() == 0 or g.ecount() == 0:
@@ -36,11 +37,10 @@ def calibrate_transmission_probabilities(weights: np.ndarray, min_p: float = 0.0
     """
     if len(weights) == 0:
         return np.array([])
-    w_min = np.min(weights)
     w_max = np.max(weights)
-    if w_max == w_min:
+    if w_max == 0:
         return np.full_like(weights, (min_p + max_p) / 2.0)
-    return min_p + (max_p - min_p) * (weights - w_min) / (w_max - w_min)
+    return min_p + (max_p - min_p) * (weights / w_max)
 
 
 def run_single_ic_simulation(
@@ -59,23 +59,26 @@ def run_single_ic_simulation(
         return 0, 0.0
 
     activated = set(seed_nodes)
-    newly_activated = set(seed_nodes)
+    newly_activated = list(seed_nodes)
+    node_depth = {node: 0 for node in seed_nodes}
     depth = 0
+    edge_targets = [edge[1] for edge in g.get_edgelist()]
 
     while newly_activated:
-        next_activated = set()
-        depth += 1
+        next_activated = []
 
         for node in newly_activated:
+            source_depth = node_depth[node]
             out_edges = g.incident(node, mode="out")
             for e_idx in out_edges:
-                target = g.es[e_idx].target
-                if target not in activated and target not in next_activated:
+                target = edge_targets[e_idx]
+                if target not in activated:
                     p = edge_probabilities[e_idx] if e_idx < len(edge_probabilities) else 0.05
-                    if np.random.random() < p:
-                        next_activated.add(target)
-
-        activated.update(next_activated)
+                    if random.random() < p:
+                        activated.add(target)
+                        next_activated.append(target)
+                        node_depth[target] = source_depth + 1
+                        depth = max(depth, source_depth + 1)
         newly_activated = next_activated
 
     reach_ratio = float(len(activated) / n_nodes * 100.0)
@@ -98,12 +101,13 @@ def evaluate_diffusion(
     # 1. Compute L_W
     l_w = calc_weighted_average_path_length(g, weight_attr)
 
-    # 2. Select top seed nodes by strength
+    # Paper experiment: frequency model uses degree; semantic models use strength.
     cw = get_clean_weights(g, weight_attr)
-    g_tmp = g.copy()
-    g_tmp.es['weight'] = cw
-    strengths = g_tmp.strength(weights='weight')
-    top_seeds = list(np.argsort(strengths)[::-1][:top_n_seeds])
+    if "hybrid" in weight_attr:
+        authority = g.strength(weights=cw, mode="all")
+    else:
+        authority = g.degree(mode="all")
+    top_seeds = list(np.argsort(authority)[-top_n_seeds:])
 
     # 3. Calibrate edge transmission probabilities
     if "freq" in weight_attr:
