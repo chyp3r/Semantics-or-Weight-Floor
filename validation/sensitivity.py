@@ -4,9 +4,19 @@
 from typing import Dict, List
 
 import igraph as ig
+import numpy as np
 
 from metrics.cohesion import calc_weighted_reciprocity, calc_weighted_transitivity
 from metrics.hierarchy import calc_s_core_max
+
+CONTROLLED_GAMMAS = (0.0, 0.25, 0.50, 0.75, 1.0)
+
+
+def verify_frequency_endpoint(network) -> None:
+    """Check that every weighting rule returns the common frequency vector at gamma zero."""
+    baseline = network.weights("A")
+    for model in ("B", "O", "P"):
+        np.testing.assert_array_equal(network.weights(model, gamma=0), baseline)
 
 
 PAPER_SENSITIVITY_ORDER = [
