@@ -8,11 +8,12 @@ import numpy as np
 import pandas as pd
 
 from metrics.topology import calculate_topological_metrics
-from revised_data import ARCHIVE, HISTORICAL, OUT, PHASES, write_table
-from revised_metrics import empirical_test
-from revised_supplement import aligned_matrix, qap_compare
-from run_revised import SEED, load_network
 from utils.graph_utils import build_graph_safe
+
+from .data import ARCHIVE, HISTORICAL, OUT, PHASES, write_table
+from .metrics import empirical_test
+from .run import SEED, load_network
+from .supplementary import aligned_matrix, qap_compare
 
 
 def legacy_graph(phase, model):

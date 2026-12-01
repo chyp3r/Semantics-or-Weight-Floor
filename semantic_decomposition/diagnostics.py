@@ -6,9 +6,9 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from revised_data import ARCHIVE, HISTORICAL, OUT, PHASES, PROJECT, REPO, OLD_KEYS, read_vectors, write_table
-from revised_metrics import empirical_test
-from run_revised import SEED, load_network, placebo_seed
+from .data import ARCHIVE, HISTORICAL, OUT, PHASES, PROJECT, REPO, OLD_KEYS, read_vectors, write_table
+from .metrics import empirical_test
+from .run import SEED, load_network, placebo_seed
 
 
 def reciprocity_diagnostic():
@@ -107,7 +107,7 @@ def file_inventory():
             *ARCHIVE.glob("moltbook_qwen_embeddings/edge_features/semantic_edges_*.parquet"),
             *ARCHIVE.glob("moltbook_qwen_embeddings/text_level/*/*.parquet"),
             *ARCHIVE.glob("moltbook_qwen_embeddings/text_level/*.npy"),
-            *REPO.glob("revised_*.py"), REPO / "run_revised.py",
+            *Path(__file__).resolve().parent.glob("*.py"), REPO / "run_revised.py",
             *REPO.glob("tests/test*.py"), *REPO.glob("validation/*.py"),
             *HISTORICAL.glob("scripts/*.py"), HISTORICAL/"deneyler.py", *PROJECT.parent.glob("*.ipynb")]
     rows=[]

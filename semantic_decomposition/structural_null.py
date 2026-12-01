@@ -8,9 +8,10 @@ import numpy as np
 import pandas as pd
 
 from models.network_models import generate_degree_preserving_null_graph
-from revised_data import PHASES, write_table
-from revised_metrics import LEIDEN_SEED, empirical_test
-from run_revised import SEED, load_network
+
+from .data import OUT, PHASES, write_table
+from .metrics import LEIDEN_SEED, empirical_test
+from .run import SEED, load_network
 
 
 def run_null(phase, draws, start):
@@ -76,8 +77,6 @@ def run_null(phase, draws, start):
 
 
 def summarize_null():
-    from revised_data import OUT
-
     paths = sorted((OUT/"reproducibility"/"batches").glob("null_*.csv"))
     all_draws = pd.concat([pd.read_csv(p) for p in paths],ignore_index=True)
     write_table(all_draws,"results","null_model_draws")

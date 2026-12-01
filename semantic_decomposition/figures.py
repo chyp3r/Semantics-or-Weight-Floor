@@ -6,8 +6,8 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from revised_data import OUT, PHASES, write_table
-from revised_metrics import empirical_test
+from .data import OUT, PHASES, write_table
+from .metrics import empirical_test
 
 R = OUT / "results"
 COLORS = {"A":"#596775","B":"#185891","O":"#B15728","P":"#197D75","uniform":"#8A668D"}
@@ -50,6 +50,7 @@ def axes_grid(n, *, cols=2, height=2.55):
 def save(fig, name, caption, data):
     for kind in ["PDF","PNG"]:
         path = OUT / "figures" / kind / f"{name}.{kind.lower()}"
+        path.parent.mkdir(parents=True, exist_ok=True)
         fig.savefig(path,facecolor="white",bbox_inches="tight")
     plt.close(fig)
     FIGURES.append((name,caption,data))
@@ -320,9 +321,11 @@ def main():
     collect("rank_normalization")
     report=["# Figure manifest","","Each PDF is a vector export. The corresponding PNG is rendered from the same figure source. Configuration, draw counts, and seeds accompany the numerical data.",""]
     for name,caption,data_source in sorted(FIGURES):
-        report.extend([f"## {name}","",caption,"",f"Data in {data_source}. Source in `revised_figures.py`.",
+        report.extend([f"## {name}","",caption,"",f"Data in {data_source}. Source in `semantic_decomposition/figures.py`.",
                        f"[Vector PDF](../figures/PDF/{name}.pdf) · [PNG preview](../figures/PNG/{name}.png)",""])
-    (OUT/"reports"/"figure_manifest.md").write_text("\n".join(report),encoding="utf-8")
+    manifest = OUT / "reports" / "figure_manifest.md"
+    manifest.parent.mkdir(parents=True, exist_ok=True)
+    manifest.write_text("\n".join(report), encoding="utf-8")
 
 
 if __name__=="__main__":

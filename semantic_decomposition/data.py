@@ -8,7 +8,7 @@ from scipy.sparse.csgraph import connected_components
 
 from utils.graph_utils import log_minmax_normalize
 
-REPO = Path(__file__).resolve().parent
+REPO = Path(__file__).resolve().parents[1]
 PROJECT = REPO.parents[1]
 ARCHIVE = PROJECT / "data" / "moltbook_project"
 HISTORICAL = PROJECT / "moltbook_project"
@@ -155,6 +155,8 @@ def phase_audit(phase, edges, missing, events, historical, reference):
 
 
 def run_audit():
+    results_dir = OUT / "results"
+    results_dir.mkdir(parents=True, exist_ok=True)
     stats, cleaning, topology = [], [], []
     for phase in PHASES:
         edges, missing, events, historical, reference = prepare_phase(phase)
@@ -171,7 +173,7 @@ def run_audit():
         invalid_ids = events.loc[events[KEYS].isna().any(axis=1), KEYS].assign(
             count=1, reason="missing_agent_id")
         cleaning.append(pd.concat([clean_loops, clean_missing, invalid_ids]).assign(phase=phase))
-        edges.to_parquet(OUT / "results" / f"canonical_edges_{phase}.parquet", index=False)
+        edges.to_parquet(results_dir / f"canonical_edges_{phase}.parquet", index=False)
         print(phase, len(edges), flush=True)
     write_table(stats, "audit", "data_audit")
     write_table(pd.concat(cleaning), "audit", "cleaning_log")

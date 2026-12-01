@@ -9,7 +9,8 @@ from scipy.sparse.linalg import eigsh
 from scipy.stats import kendalltau
 
 from models.network_models import compute_hybrid_weights
-from revised_data import KEYS, coordinates, undirected_keys
+
+from .data import KEYS, coordinates, undirected_keys
 
 LEIDEN_SEED = 72321
 

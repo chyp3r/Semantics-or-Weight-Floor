@@ -12,12 +12,12 @@ from scipy import sparse
 from scipy.sparse.csgraph import dijkstra
 from scipy.stats import kendalltau, pearsonr, spearmanr
 
-from revised_data import (
+from .data import (
     ARCHIVE, HISTORICAL, KEYS, OLD_KEYS, OUT, PHASES, SPLIT, cosine_pairs,
     prepare_phase, read_vectors, score_edges, write_table,
 )
-from revised_metrics import Network, empirical_test, rank_unit
-from run_revised import PRIMARY, SEED, decompose, load_network, placebo_seed
+from .metrics import Network, empirical_test, rank_unit
+from .run import PRIMARY, SEED, decompose, load_network, placebo_seed
 
 
 def summarize_weights(phase, name, net, n, *, detailed=False, rank=False):

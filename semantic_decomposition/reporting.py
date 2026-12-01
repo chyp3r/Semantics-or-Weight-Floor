@@ -5,9 +5,9 @@ import sys
 
 import pandas as pd
 
-from revised_data import OUT, PHASES, write_table
-from revised_metrics import LEIDEN_SEED
-from run_revised import SEED
+from .data import OUT, PHASES, REPO, write_table
+from .metrics import LEIDEN_SEED
+from .run import SEED
 
 R = OUT / "results"
 M1 = {
@@ -64,7 +64,9 @@ def md(frame):
 
 
 def report_file(name,text):
-    (OUT/"reports"/(name+".md")).write_text(text.strip()+"\n",encoding="utf-8")
+    path = OUT / "reports" / f"{name}.md"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text.strip()+"\n", encoding="utf-8")
 
 
 def legacy(primary):
@@ -113,19 +115,24 @@ The confirmatory family comprises reciprocity, fixed-partition modularity, fixed
     manifest=dict(python=sys.version,platform=platform.platform(),root_seed=SEED,leiden_seed=LEIDEN_SEED,
                   split_utc="2026-02-22T00:00:00Z",alpha=.5,gamma=.5,phase_labels=list(PHASES),
                   primary_permutations=int(primary.n.min()),test_log="test_results.txt",
-                  code="revised_data.py; run_revised.py; revised_supplement.py; revised_null.py; revised_historical.py; revised_figures.py",
+                  code="; ".join(["run_revised.py", *(
+                      path.relative_to(REPO).as_posix() for path in sorted(
+                          (REPO / "semantic_decomposition").glob("*.py"))
+                  )]),
                   inputs="input_and_source_hashes.csv",status_inventory="../audit/experiment_inventory.csv",
                   artifacts=[p.relative_to(OUT).as_posix() for p in sorted(OUT.rglob("*"))
                              if p.is_file() and p.relative_to(OUT).parts[0]!="dependencies"
                              and "mplcache" not in p.parts])
-    (OUT/"reproducibility"/"run_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+    reproducibility = OUT / "reproducibility"
+    reproducibility.mkdir(parents=True, exist_ok=True)
+    (reproducibility/"run_manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
     seeds=dict(root=SEED,leiden=LEIDEN_SEED,phase_index=dict(zip(PHASES,range(len(PHASES)))),
                placebo_seed_sequence=["root","phase_index","draw"],trial_seed_sequence=["root",41,"trial"],
                structural_seed_sequence=["root",52,"phase_index","draw"],
                structural_weight_shuffle=["structural_seed",19],
                qap=["root",60,"phase_index"],historical_qap=["root",61,"phase_index"],
                path_sources=["root",30],homophily=["root",81],anisotropy=["root",71],historical_cascade=["root",42,"trial"])
-    (OUT/"reproducibility"/"seeds.json").write_text(json.dumps(seeds,indent=2),encoding="utf-8")
+    (reproducibility/"seeds.json").write_text(json.dumps(seeds,indent=2),encoding="utf-8")
 
 
 if __name__=="__main__":

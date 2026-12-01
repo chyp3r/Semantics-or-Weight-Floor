@@ -8,6 +8,11 @@ This repository mirrors the metric definitions and saved experiment inputs in
 `moltbook_project/deneyler.py`. It compares the frequency-only Model A, hybrid
 semantic Model B, and degree-preserving Model C.
 
+The corrected revision adds a constant-offset control and a dyad-symmetric
+semantic placebo on a common directed edge set. Its code is in
+`semantic_decomposition/`. For the data layout and run order, see
+[Semantic decomposition](docs/semantic-decomposition.md).
+
 ## Setup
 
 Python 3.10+ and the following packages are required:

@@ -7,9 +7,9 @@ import numpy as np
 import pandas as pd
 from scipy import sparse
 
-from revised_data import KEYS, aggregate
-from revised_metrics import Network, empirical_test, exact_core, holm, rank_unit
-from revised_supplement import aligned_matrix, calibrate, cascade, indexed_for_cascade, qap_compare
+from semantic_decomposition.data import KEYS, aggregate
+from semantic_decomposition.metrics import Network, empirical_test, exact_core, holm, rank_unit
+from semantic_decomposition.supplementary import aligned_matrix, calibrate, cascade, indexed_for_cascade, qap_compare
 from utils.graph_utils import log_minmax_normalize
 
 
